@@ -44,7 +44,7 @@ esphome-ngang-smart-switch/
 
 ### Step 1: Import the Home Assistant Blueprint
 
-Click the badge below to import the blueprint directly into your Home Assistant instance (replace `<YOUR_GITHUB_USER>` with your GitHub username):
+Click the badge below to import the blueprint directly into your Home Assistant instance:
 
 [![Open your Home Assistant instance and show the blueprint import dialog with a specific blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fhmmmonteiro%2Fesphome-ngang-smart-switch%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fesphome_ngang_switch.yaml)
 

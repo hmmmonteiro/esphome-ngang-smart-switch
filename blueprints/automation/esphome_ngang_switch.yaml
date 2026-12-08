@@ -1,0 +1,423 @@
+blueprint:
+  name: ESPHome N-Gang Smart Switch Controller (with LED Sync)
+  description: >
+    Maps up to 4 buttons (event entities) on any 1- to 4-gang ESPHome wall switch
+    to single or multiple target entities, keeps each gang's relay/LED switch
+    synchronized with its assigned targets, and supports custom actions for click,
+    double_click, long_click, and long_double_click. Leave targets empty to use a
+    button purely for events/custom actions.
+  domain: automation
+
+  input:
+    # ================= GANG 1 =================
+    gang_1_section:
+      name: Gang 1 Configuration (Optional)
+      icon: mdi:numeric-1-box-outline
+      collapsed: false
+      input:
+        button_1_event:
+          name: Button 1 Event Entity
+          description: Event entity for Button 1 (e.g., event.switch_button_1)
+          default: []
+          selector:
+            entity:
+              domain: event
+        switch_1_led:
+          name: Switch 1 (Relay / LED)
+          description: Switch entity on the wall switch whose LED should mirror Target 1's state
+          default: []
+          selector:
+            entity:
+              domain: switch
+        target_1_entities:
+          name: Button 1 Click Target(s)
+          description: One or more lights/switches toggled on single click (leave empty for none)
+          default: []
+          selector:
+            entity:
+              multiple: true
+        button_1_double_actions:
+          name: Button 1 Double Click Actions (Optional)
+          default: []
+          selector:
+            action: {}
+        button_1_long_actions:
+          name: Button 1 Long Click Actions (Optional)
+          default: []
+          selector:
+            action: {}
+        button_1_double_long_actions:
+          name: Button 1 Long Double Click Actions (Optional)
+          default: []
+          selector:
+            action: {}
+
+    # ================= GANG 2 =================
+    gang_2_section:
+      name: Gang 2 Configuration (Optional)
+      icon: mdi:numeric-2-box-outline
+      collapsed: true
+      input:
+        button_2_event:
+          name: Button 2 Event Entity
+          default: []
+          selector:
+            entity:
+              domain: event
+        switch_2_led:
+          name: Switch 2 (Relay / LED)
+          default: []
+          selector:
+            entity:
+              domain: switch
+        target_2_entities:
+          name: Button 2 Click Target(s)
+          default: []
+          selector:
+            entity:
+              multiple: true
+        button_2_double_actions:
+          name: Button 2 Double Click Actions (Optional)
+          default: []
+          selector:
+            action: {}
+        button_2_long_actions:
+          name: Button 2 Long Click Actions (Optional)
+          default: []
+          selector:
+            action: {}
+        button_2_double_long_actions:
+          name: Button 2 Long Double Click Actions (Optional)
+          default: []
+          selector:
+            action: {}
+
+    # ================= GANG 3 =================
+    gang_3_section:
+      name: Gang 3 Configuration (Optional)
+      icon: mdi:numeric-3-box-outline
+      collapsed: true
+      input:
+        button_3_event:
+          name: Button 3 Event Entity
+          default: []
+          selector:
+            entity:
+              domain: event
+        switch_3_led:
+          name: Switch 3 (Relay / LED)
+          default: []
+          selector:
+            entity:
+              domain: switch
+        target_3_entities:
+          name: Button 3 Click Target(s)
+          default: []
+          selector:
+            entity:
+              multiple: true
+        button_3_double_actions:
+          name: Button 3 Double Click Actions (Optional)
+          default: []
+          selector:
+            action: {}
+        button_3_long_actions:
+          name: Button 3 Long Click Actions (Optional)
+          default: []
+          selector:
+            action: {}
+        button_3_double_long_actions:
+          name: Button 3 Long Double Click Actions (Optional)
+          default: []
+          selector:
+            action: {}
+
+    # ================= GANG 4 =================
+    gang_4_section:
+      name: Gang 4 Configuration (Optional)
+      icon: mdi:numeric-4-box-outline
+      collapsed: true
+      input:
+        button_4_event:
+          name: Button 4 Event Entity
+          default: []
+          selector:
+            entity:
+              domain: event
+        switch_4_led:
+          name: Switch 4 (Relay / LED)
+          default: []
+          selector:
+            entity:
+              domain: switch
+        target_4_entities:
+          name: Button 4 Click Target(s)
+          default: []
+          selector:
+            entity:
+              multiple: true
+        button_4_double_actions:
+          name: Button 4 Double Click Actions (Optional)
+          default: []
+          selector:
+            action: {}
+        button_4_long_actions:
+          name: Button 4 Long Click Actions (Optional)
+          default: []
+          selector:
+            action: {}
+        button_4_double_long_actions:
+          name: Button 4 Long Double Click Actions (Optional)
+          default: []
+          selector:
+            action: {}
+
+mode: queued
+max: 15
+
+variables:
+  b1: !input button_1_event
+  s1: !input switch_1_led
+  t1: !input target_1_entities
+  b2: !input button_2_event
+  s2: !input switch_2_led
+  t2: !input target_2_entities
+  b3: !input button_3_event
+  s3: !input switch_3_led
+  t3: !input target_3_entities
+  b4: !input button_4_event
+  s4: !input switch_4_led
+  t4: !input target_4_entities
+
+triggers:
+  # --- BUTTON PRESS TRIGGERS (Trigger on timestamp state update so repeat identical clicks always fire) ---
+  - trigger: state
+    entity_id: !input button_1_event
+    not_from: ["unavailable", "unknown"]
+    not_to: ["unavailable", "unknown"]
+    id: btn_1
+
+  - trigger: state
+    entity_id: !input button_2_event
+    not_from: ["unavailable", "unknown"]
+    not_to: ["unavailable", "unknown"]
+    id: btn_2
+
+  - trigger: state
+    entity_id: !input button_3_event
+    not_from: ["unavailable", "unknown"]
+    not_to: ["unavailable", "unknown"]
+    id: btn_3
+
+  - trigger: state
+    entity_id: !input button_4_event
+    not_from: ["unavailable", "unknown"]
+    not_to: ["unavailable", "unknown"]
+    id: btn_4
+
+  # --- TARGET STATE TRIGGERS FOR LED SYNC ---
+  - trigger: state
+    entity_id: !input target_1_entities
+    to: ["on", "off"]
+    id: sync_1
+
+  - trigger: state
+    entity_id: !input target_2_entities
+    to: ["on", "off"]
+    id: sync_2
+
+  - trigger: state
+    entity_id: !input target_3_entities
+    to: ["on", "off"]
+    id: sync_3
+
+  - trigger: state
+    entity_id: !input target_4_entities
+    to: ["on", "off"]
+    id: sync_4
+
+  # --- HOME ASSISTANT STARTUP LED RESYNC ---
+  - trigger: homeassistant
+    event: start
+    id: ha_start
+
+actions:
+  - choose:
+      # ================= BUTTON 1 PRESSES =================
+      - conditions:
+          - condition: trigger
+            id: btn_1
+        sequence:
+          - variables:
+              etype: "{{ trigger.to_state.attributes.event_type | default('') }}"
+          - choose:
+              - conditions: "{{ etype == 'click' and (t1 | count > 0) }}"
+                sequence:
+                  - action: homeassistant.toggle
+                    target:
+                      entity_id: "{{ t1 }}"
+              - conditions: "{{ etype == 'double_click' }}"
+                sequence: !input button_1_double_actions
+              - conditions: "{{ etype == 'long_click' }}"
+                sequence: !input button_1_long_actions
+              - conditions: "{{ etype == 'long_double_click' }}"
+                sequence: !input button_1_double_long_actions
+
+      # ================= BUTTON 2 PRESSES =================
+      - conditions:
+          - condition: trigger
+            id: btn_2
+        sequence:
+          - variables:
+              etype: "{{ trigger.to_state.attributes.event_type | default('') }}"
+          - choose:
+              - conditions: "{{ etype == 'click' and (t2 | count > 0) }}"
+                sequence:
+                  - action: homeassistant.toggle
+                    target:
+                      entity_id: "{{ t2 }}"
+              - conditions: "{{ etype == 'double_click' }}"
+                sequence: !input button_2_double_actions
+              - conditions: "{{ etype == 'long_click' }}"
+                sequence: !input button_2_long_actions
+              - conditions: "{{ etype == 'long_double_click' }}"
+                sequence: !input button_2_double_long_actions
+
+      # ================= BUTTON 3 PRESSES =================
+      - conditions:
+          - condition: trigger
+            id: btn_3
+        sequence:
+          - variables:
+              etype: "{{ trigger.to_state.attributes.event_type | default('') }}"
+          - choose:
+              - conditions: "{{ etype == 'click' and (t3 | count > 0) }}"
+                sequence:
+                  - action: homeassistant.toggle
+                    target:
+                      entity_id: "{{ t3 }}"
+              - conditions: "{{ etype == 'double_click' }}"
+                sequence: !input button_3_double_actions
+              - conditions: "{{ etype == 'long_click' }}"
+                sequence: !input button_3_long_actions
+              - conditions: "{{ etype == 'long_double_click' }}"
+                sequence: !input button_3_double_long_actions
+
+      # ================= BUTTON 4 PRESSES =================
+      - conditions:
+          - condition: trigger
+            id: btn_4
+        sequence:
+          - variables:
+              etype: "{{ trigger.to_state.attributes.event_type | default('') }}"
+          - choose:
+              - conditions: "{{ etype == 'click' and (t4 | count > 0) }}"
+                sequence:
+                  - action: homeassistant.toggle
+                    target:
+                      entity_id: "{{ t4 }}"
+              - conditions: "{{ etype == 'double_click' }}"
+                sequence: !input button_4_double_actions
+              - conditions: "{{ etype == 'long_click' }}"
+                sequence: !input button_4_long_actions
+              - conditions: "{{ etype == 'long_double_click' }}"
+                sequence: !input button_4_double_long_actions
+
+      # ================= INDIVIDUAL GANG LED SYNC =================
+      - conditions:
+          - condition: trigger
+            id: sync_1
+          - condition: template
+            value_template: "{{ s1 | length > 0 and t1 | count > 0 }}"
+        sequence:
+          - variables:
+              desired_1: "{{ 'on' if (t1 | select('is_state', 'on') | list | count > 0) else 'off' }}"
+          - if:
+              - condition: template
+                value_template: "{{ states(s1) != desired_1 }}"
+            then:
+              - action: "switch.turn_{{ desired_1 }}"
+                target:
+                  entity_id: "{{ s1 }}"
+
+      - conditions:
+          - condition: trigger
+            id: sync_2
+          - condition: template
+            value_template: "{{ s2 | length > 0 and t2 | count > 0 }}"
+        sequence:
+          - variables:
+              desired_2: "{{ 'on' if (t2 | select('is_state', 'on') | list | count > 0) else 'off' }}"
+          - if:
+              - condition: template
+                value_template: "{{ states(s2) != desired_2 }}"
+            then:
+              - action: "switch.turn_{{ desired_2 }}"
+                target:
+                  entity_id: "{{ s2 }}"
+
+      - conditions:
+          - condition: trigger
+            id: sync_3
+          - condition: template
+            value_template: "{{ s3 | length > 0 and t3 | count > 0 }}"
+        sequence:
+          - variables:
+              desired_3: "{{ 'on' if (t3 | select('is_state', 'on') | list | count > 0) else 'off' }}"
+          - if:
+              - condition: template
+                value_template: "{{ states(s3) != desired_3 }}"
+            then:
+              - action: "switch.turn_{{ desired_3 }}"
+                target:
+                  entity_id: "{{ s3 }}"
+
+      - conditions:
+          - condition: trigger
+            id: sync_4
+          - condition: template
+            value_template: "{{ s4 | length > 0 and t4 | count > 0 }}"
+        sequence:
+          - variables:
+              desired_4: "{{ 'on' if (t4 | select('is_state', 'on') | list | count > 0) else 'off' }}"
+          - if:
+              - condition: template
+                value_template: "{{ states(s4) != desired_4 }}"
+            then:
+              - action: "switch.turn_{{ desired_4 }}"
+                target:
+                  entity_id: "{{ s4 }}"
+
+      # ================= STARTUP FULL LED RESYNC =================
+      - conditions:
+          - condition: trigger
+            id: ha_start
+        sequence:
+          - if:
+              - condition: template
+                value_template: "{{ s1 | length > 0 and t1 | count > 0 }}"
+            then:
+              - action: "{{ 'switch.turn_on' if (t1 | select('is_state', 'on') | list | count > 0) else 'switch.turn_off' }}"
+                target:
+                  entity_id: "{{ s1 }}"
+          - if:
+              - condition: template
+                value_template: "{{ s2 | length > 0 and t2 | count > 0 }}"
+            then:
+              - action: "{{ 'switch.turn_on' if (t2 | select('is_state', 'on') | list | count > 0) else 'switch.turn_off' }}"
+                target:
+                  entity_id: "{{ s2 }}"
+          - if:
+              - condition: template
+                value_template: "{{ s3 | length > 0 and t3 | count > 0 }}"
+            then:
+              - action: "{{ 'switch.turn_on' if (t3 | select('is_state', 'on') | list | count > 0) else 'switch.turn_off' }}"
+                target:
+                  entity_id: "{{ s3 }}"
+          - if:
+              - condition: template
+                value_template: "{{ s4 | length > 0 and t4 | count > 0 }}"
+            then:
+              - action: "{{ 'switch.turn_on' if (t4 | select('is_state', 'on') | list | count > 0) else 'switch.turn_off' }}"
+                target:
+                  entity_id: "{{ s4 }}"

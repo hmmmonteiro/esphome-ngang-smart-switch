@@ -1,0 +1,72 @@
+# Example ESPHome configuration for a 4-Gang Smart Wall Switch
+# Place in /config/esphome/ (or adapt board/pinout to your specific switch)
+
+esphome:
+  name: kitchen-switch
+  friendly_name: Kitchen Switch
+
+# Example board configuration (adjust for your chip: bk72xx, esp8266, esp32, etc.)
+bk72xx:
+  board: generic-bk7231n-qfn32-tuya
+
+logger:
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "Kitchen-Switch Fallback"
+
+# ==============================================================================
+# GANG CONFIGURATION (2 gangs)
+# Option A: Pull directly from GitHub
+# Option B: Use local !include (e.g. file: packages/wall_switch_gang.yaml)
+# ==============================================================================
+packages:
+  gang_1:
+    url: github://hmmmonteiro/esphome-ngang-smart-switch
+    file: packages/wall_switch_gang.yaml
+    vars:
+      gang: "1"
+      button_pin: PA5
+      relay_pin: PA6
+      offline_fallback: "true"
+    refresh: 1d
+
+  gang_2:
+    url: github://hmmmonteiro/esphome-ngang-smart-switch
+    file: packages/wall_switch_gang.yaml
+    vars:
+      gang: "2"
+      button_pin: PA4
+      relay_pin: PB5
+      offline_fallback: "true"
+    refresh: 1d
+
+  gang_3:
+    url: github://hmmmonteiro/esphome-ngang-smart-switch
+    file: packages/wall_switch_gang.yaml
+    vars:
+      gang: "3"
+      button_pin: PA7
+      relay_pin: PB4
+      offline_fallback: "true"
+    refresh: 1d
+
+  gang_4:
+    url: github://hmmmonteiro/esphome-ngang-smart-switch
+    file: packages/wall_switch_gang.yaml
+    vars:
+      gang: "4"
+      button_pin: PA8
+      relay_pin: PB3
+      offline_fallback: "true"
+    refresh: 1d

@@ -1,0 +1,98 @@
+# ==============================================================================
+# ESPHome Reusable Wall Switch Gang Package
+# ==============================================================================
+# Required vars:
+#   gang: "1" (or "2", "3", "4")
+#   button_pin: "PA5"
+#   relay_pin: "PA6"
+#
+# Optional vars:
+#   button_inverted: "true"      # Set "false" if button is active-high
+#   relay_inverted: "false"      # Set "true" if relay/LED is active-low
+#   offline_fallback: "true"     # Toggles local relay if HA API is disconnected
+# ==============================================================================
+
+defaults:
+  button_inverted: "true"
+  relay_inverted: "false"
+  offline_fallback: "true"
+
+event:
+  - platform: template
+    name: "Button ${gang}"
+    id: button_${gang}_event
+    device_class: button
+    event_types:
+      - "click"
+      - "double_click"
+      - "long_click"
+      - "long_double_click"
+
+switch:
+  - platform: gpio
+    name: "Switch ${gang}"
+    id: relay_${gang}
+    pin:
+      number: ${relay_pin}
+      inverted: ${relay_inverted}
+    restore_mode: RESTORE_DEFAULT_OFF
+
+binary_sensor:
+  - platform: gpio
+    id: raw_button_${gang}
+    internal: true
+    pin:
+      number: ${button_pin}
+      mode: INPUT_PULLUP
+      inverted: ${button_inverted}
+    filters:
+      - delayed_on: 30ms
+      - delayed_off: 30ms
+    on_multi_click:
+      # 1. SINGLE CLICK (Fires 350ms after release; falls back to local relay if HA is offline)
+      - timing:
+          - ON for 30ms to 450ms
+          - OFF for at least 350ms
+        then:
+          - if:
+              condition:
+                api.connected:
+              then:
+                - event.trigger:
+                    id: button_${gang}_event
+                    event_type: "click"
+              else:
+                - if:
+                    condition:
+                      lambda: 'return std::string("${offline_fallback}") == "true";'
+                    then:
+                      - switch.toggle: relay_${gang}
+
+      # 2. DOUBLE CLICK (Two quick taps; fires 350ms after 2nd release)
+      - timing:
+          - ON for at most 450ms
+          - OFF for at most 350ms
+          - ON for 30ms to 450ms
+          - OFF for at least 350ms
+        then:
+          - event.trigger:
+              id: button_${gang}_event
+              event_type: "double_click"
+
+      # 3. LONG DOUBLE CLICK (Tap, brief pause, then hold for 700ms+)
+      - timing:
+          - ON for at most 450ms
+          - OFF for at most 350ms
+          - ON for at least 700ms
+        then:
+          - event.trigger:
+              id: button_${gang}_event
+              event_type: "long_double_click"
+
+      # 4. LONG CLICK (Hold for 700ms+)
+      - timing:
+          - ON for at least 700ms
+        then:
+          - event.trigger:
+              id: button_${gang}_event
+              event_type: "long_click"

@@ -1,0 +1,44 @@
+# Example ESPHome configuration for a 1-Gang Smart Wall Switch
+# Place in /config/esphome/ (or adapt board/pinout to your specific switch)
+
+esphome:
+  name: hallway-switch
+  friendly_name: Hallway Switch
+
+# Example board configuration (adjust for your chip: bk72xx, esp8266, esp32, etc.)
+bk72xx:
+  board: generic-bk7231n-qfn32-tuya
+
+logger:
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "Hallway-Switch Fallback"
+
+# ==============================================================================
+# GANG CONFIGURATION (1 gang)
+# Option A: Pull directly from GitHub
+# Option B: Use local !include (e.g. file: packages/wall_switch_gang.yaml)
+# ==============================================================================
+packages:
+  gang_1:
+    url: github://hmmmonteiro/esphome-ngang-smart-switch
+    file: packages/wall_switch_gang.yaml
+    vars:
+      gang: "1"
+      button_pin: PA5
+      relay_pin: PA6
+      button_inverted: "true"
+      relay_inverted: "false"
+      offline_fallback: "true"
+    refresh: 1d

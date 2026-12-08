@@ -140,6 +140,20 @@ See the [`examples/`](examples/) folder for complete 1-, 2-, 3-, and 4-gang exam
 
 ---
 
+## Hardware Compatibility
+
+This project works with **any 1- to 4-gang smart wall switch (or in-wall relay module) capable of running ESPHome that uses direct GPIO pins** for its physical/touch buttons and relays (including ESP8266, ESP32/ESP32-C3, and LibreTiny BK7231N/BK7231T chips).
+
+> **Note on TuyaMCU Switches:** This package **will not work out-of-the-box** with TuyaMCU-based switches (commonly found on dimmer switches or certain touch panels where a secondary MCU communicates over UART serial instead of direct GPIOs).
+
+### Confirmed to Work On
+
+| Manufacturer | Model | # of Gangs | Chip - HW Type - Board | Flashing Instructions |
+| :--- | :--- | :---: | :--- | :--- |
+| **Qoltec** | 52706 | 2 | `bk7231n` - `bk72xx` - `generic-bk7231n-qfn32-tuya` | TODO |
+
+---
+
 ## License
 
 This project is licensed under the **GNU General Public License v3.0 (GPL-3.0)** — see the [LICENSE](LICENSE) file for details. Any derivative work or modified version distributed publicly must also be released under the GPL-3.0 license with source code available.
